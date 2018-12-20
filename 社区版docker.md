@@ -40,6 +40,7 @@ Docker发布的社区文件在download.docker.com对于支持的操作系统。D
 
 ## 下一个发布
 即将到来的年月版本，在仓库的里程碑中被跟踪 
+https://docs.docker.com/install/#general-availability
 
 # 云
 
