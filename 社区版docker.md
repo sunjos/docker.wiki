@@ -40,6 +40,39 @@ Docker发布的社区文件在download.docker.com对于支持的操作系统。D
 
 ## 下一个发布
 即将到来的年月版本，在仓库的里程碑中被跟踪 
+
+## 支持
+Docker 社区版本的年月发布在第一个年月通用办法发布的7个月内补丁支持。Docker企业版 从第一个年月版本发布的24个月内支持。
+
+这意味着bug报告和移植到发布版本一直到生命结束被支持。
+在年月分支到达生命后期，分支会被从仓库删除；
+
+## 报告安全问题
+Docker维护者把控安全风险。如果你发现一个安全问题，请立刻放到他们关注的地方。
+请不要放到公共问题；隐私的发送你的报告到security@docker.com。
+
+安全报告是不胜感激到。并且docker将公开到感谢你。docker也经常送礼物---如果你对礼物感兴趣，让我们知道。docker当前没有提供规格安全奖金程序，但是不排除未来不会有。
+
+## 支持的平台
+
+Docker 社区版在多个平台可用。使用下面的表格去选择最好的安全路径。
+### 桌面
+|平台   |X86_64|
+|------|------|
+|Docker for Mac (macOS)|yes|
+|Docker for Windows (Microsoft Windows 10)|yes|
+## 服务器
+| 平台| x86_64/amd64|ARM|ARM64/AARCH64|IBM Power(ppc64le)|IBM Z(s390x)|
+|------|------|------|------|------|-----|
+|centos|yes|  | yes|   |  |
+|Debian|yes|yes| yes|  |  |
+|Fedora|yes| | | ||
+|ubuntu|yes|yes|yes|yes|yes|
+
+## 移植
+https://docs.docker.com/install/#supported-platforms
+
+
 https://docs.docker.com/install/#general-availability
 
 # 云
