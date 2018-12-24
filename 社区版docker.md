@@ -70,12 +70,39 @@ Docker 社区版在多个平台可用。使用下面的表格去选择最好的�
 |ubuntu|yes|yes|yes|yes|yes|
 
 ## 移植
-https://docs.docker.com/install/#supported-platforms
+移植到docker产品优先通过docker公司。一个docker从业人员或者仓库维护者将尽力确保敏感bug修复把它纳入活跃分支。
 
+如果有重要的修复需要考虑移植到活跃的发布分支。保证高亮显示在PR描述或者增加到PR的备注中。
 
-https://docs.docker.com/install/#general-availability
+## 升级路径
+补丁发布总是滞后于兼容他的年月版本
+
+## 不包括
+作为通用规则，任何没有在这个文档提及的都可能在任何发布中变更
+
+## 免责
+免责是为了安全补丁。如果一个破坏在发布的产品或者产品需要的功能，他将被清楚的告知，并且解决方案也将被认为是应对全部影响的。
+
+## 开始
+在设置docker后，你可以学习基本内容通过Docker入门。
+
 
 # 云
+## Docker 亚马逊
+### 为什么有亚马逊Docker？
+亚马逊Docker项目创建并且被积极的开发去保证Docker用户可以更好的体验ASW开箱经验。现在普遍可用并且可以被到处使用。
+作为被通知的用户，你可能好奇想知道这个项目在你的开发环境、预发环境或者生产负载。
+#### 原生Docker
+亚马逊Docker提供了Docker原生的解决方案，避免复杂操作和增加不需要的API给Docker协议。
+亚马逊Docker允许你去和Docker直接的交互（包括本地docker编排），不需要你花费额外的在Docker之上的管控。你可以聚焦最关心的事情：跑你的负载。这帮助你和你的团队去交付更有价值的对于快速商业，讲一种语言，并且立刻有更少的细节在你的脑海。
+
+这个技巧你和你的团队已经学习，并且继续学习，使用Docker在桌面或者其他，自动的迁移到使用ASW-docker。额外的一致性云也帮助确保迁移或者如果需要，在未来可以使多云战略更简单的完成。
+#### 跳过引用和维护工作
+https://docs.docker.com/docker-for-aws/why/#native-to-docker
+
+### 设置和预备
+
+## Docker Azure
 
 # linux
 
