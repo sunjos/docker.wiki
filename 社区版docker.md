@@ -101,7 +101,11 @@ Docker 社区版在多个平台可用。使用下面的表格去选择最好的�
 AWS docker 当使用的时候自动的引导推荐的基础架构。你不需要担心定制你的实例，安全组、或者负载当在AWS上使用docker。同样的，设置和使用Dockerswarm的容器编排功能贯穿集群的生命周期--当你使用aws的docker。Docker已经协调好各种自动化粘合你将要在Docker swarm模式平台使用的各种功能。当集群完成启动，你可以即时投入和开始使用docker service命令。
 我们也提供规范的升级路径，帮助用户在不同的Docker版本间升级，平滑的自动的。你思考你未来的升级软件的指责，替代“维护噩梦“的是你可以轻松的升级到新的版本--一旦他们被发布。
 #### 最小化，docker聚焦的基础
-https://docs.docker.com/docker-for-aws/why/#skip-the-boilerplate-and-maintenance-work
+aws使用的Docker定制的linux发行版本被精心发布并且配置很好的运行docker。任何来自kernel的关于网络堆叠的配置被定制以便于使它更适合跑docker。例如，我们确认kernel版本和最新的最多docker功能兼容，例如overlay2 存储驱动。
+
+和通用操作系统交易不同的是，Docker定制linxu发型版本聚焦于一个事情：提供最好的Docker使用经验为你和你的团队。
+
+#### 自动清洗和自动治疗
 
 
 
