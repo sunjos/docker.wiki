@@ -103,7 +103,7 @@ AWS docker 当使用的时候自动的引导推荐的基础架构。你不需要
 #### 最小化，docker聚焦的基础
 aws使用的Docker定制的linux发行版本被精心发布并且配置很好的运行docker。任何来自kernel的关于网络堆叠的配置被定制以便于使它更适合跑docker。例如，我们确认kernel版本和最新的最多docker功能兼容，例如overlay2 存储驱动。
 
-和通用操作系统交易不同的是，Docker定制linxu发型版本聚焦于一个事情：提供最好的Docker使用经验为你和你的团队。
+和通用操作系统交易不同的是，Docker定制linxu发型版本聚焦于一个事情：提供最好的Docker使用经验为你和你的团队。https://docs.docker.com/docker-for-aws/why/#skip-the-boilerplate-and-maintenance-work
 
 #### 自动清洗和自动治疗
 
