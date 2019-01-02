@@ -192,7 +192,14 @@ Aws docker安装通过云平台模版的，在swarm模式下配置docker并且�
 **开启云日志监控**<br>
 如果你想docker把你的日志发到云监控（yes，no）那么开启，默认yes开启；<br>
 **worker的磁盘大小**<br>
-
+Worker临时存储大小GiB （20--1024）<br>
+Worker磁盘类型<br>
+Worker临时存储卷类型（标准，gp2）<br>
+管理磁盘大小<br>
+管理程序临时存储卷大小GiB （20--1024）<br>
+管理磁盘类型<br>
+临时管理存储卷组类型（standard，gp2）<br>
+**使用AWS管理控制台安装**
 
 
 https://docs.docker.com/docker-for-aws/
