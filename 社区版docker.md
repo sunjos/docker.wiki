@@ -220,9 +220,12 @@ docker logs 和docker service logs 命令在AWS-docker上不支持---当使用�
 ### 卸载或者移除Docker<br>
 去卸载AWS的Docker，登陆到AWS控制台，导航到管理工具--云平台--动作--删除软件栈，并且选择你想删除的docker软件栈。<br>
 软件栈删除不会删除EBS和EFS卷组--通过云存储系统插件创建的或者和DTR（docker trust register）关联的S3（Simple Storage Service ）桶。这些资源必须被手动删除。参考云存储系统文档指示移除卷组。<br>
-### 
+### AWS-docker身份访问管理权限<br>
+使用AWS-docker 下面的身份访问管理授权被需要<br>
+在你部署AWS-Docker之前，你账户需要这些权限用于正确部署软件栈。
 
-https://docs.docker.com/docker-for-aws/
+
+https://docs.docker.com/docker-for-aws/iam-permissions/
 
 ## Docker Azure
 
