@@ -199,8 +199,28 @@ Worker临时存储卷类型（标准，gp2）<br>
 管理程序临时存储卷大小GiB （20--1024）<br>
 管理磁盘类型<br>
 临时管理存储卷组类型（standard，gp2）<br>
-**使用AWS管理控制台安装**
-
+**使用AWS管理控制台安装**<br>
+最简单的方式使用模版就是使用快速开启选项通过云平台在aws管理控制台上。<br>
+**使用命令行安装**
+你也可以为aws云平台模版调用docker通过aws的命令行：<br>
+这里有个例子如何使用命令行。确保你填充所有的参数和他们的值通过上面的列表：<br>
+ $aws cloudformation create-stack --stack-name teststack --template-url <templateurl> --parameters ParameterKey=<keyname>,ParameterValue=<keyvalue> ParameterKey = InstanceType,ParameterValue=t2.micro ParameterKey=ManagerInstanceType,ParameterValue=t2.micro ParameterKey=ClusterSize,ParameterValue=1 .... --capabilities CAPABILITY_IAM<br>
+完全自动化那幢，你可以使用 AWS 云平台api。
+#### 它怎么工作<br>
+Aws-docker 通过云平台模版可以从头帮你创建一切。仅仅需要一些上面提到的准备知识。<br>
+云平台模版首先创建一个新的VPC连同子网和安全组。在网络设置完成后，两个自动缩放集群被创建，一个提供给manager，一个提供给worker，并且配置能力设置已经开启。管理者首先启动并且创建一个群体使用的漂流筏，然后workers启动并且立刻加入swarm。这时，swarm由X个管理者和Y个工作者组成，并且你可以部署你的应用。参考部署说明书用于下一步骤。<br>
+* 登陆到你的节点使用SSH，使用docker 用户而不是 root或者ec2-user用户。<br>
+如果你增加实例的数量在你的worker自动扩展群组（通过aws 控制台，或者更新云平台配置），新的节点启动后，自动的加入swarm。<br>
+ELB 被设置去帮助路由到你的swarm。<br>
+### 日志<br>
+AWS-Docker 自动的配置日志到云监控。一个日志群组被创建给每个aws安装的docker和每个容器的日志流。<br>
+docker logs 和docker service logs 命令在AWS-docker上不支持---当使用了日志云监控。代替的，检查容器日志在云监控上。<br>
+### 系统容器<br>
+每个节点有一些系统容器在跑，以便帮助跑你的swarm集群。为了一切运行的平滑，保持这些容器运行，并且不要做任何改变。如果你做了改变，Aws-doker会工作异常。<br>
+### 卸载或者移除Docker<br>
+去卸载AWS的Docker，登陆到AWS控制台，导航到管理工具--云平台--动作--删除软件栈，并且选择你想删除的docker软件栈。<br>
+软件栈删除不会删除EBS和EFS卷组--通过云存储系统插件创建的或者和DTR（docker trust register）关联的S3（Simple Storage Service ）桶。这些资源必须被手动删除。参考云存储系统文档指示移除卷组。<br>
+### 
 
 https://docs.docker.com/docker-for-aws/
 
