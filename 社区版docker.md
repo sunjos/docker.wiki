@@ -222,10 +222,376 @@ docker logs 和docker service logs 命令在AWS-docker上不支持---当使用�
 软件栈删除不会删除EBS和EFS卷组--通过云存储系统插件创建的或者和DTR（docker trust register）关联的S3（Simple Storage Service ）桶。这些资源必须被手动删除。参考云存储系统文档指示移除卷组。<br>
 ### AWS-docker身份访问管理权限<br>
 使用AWS-docker 下面的身份访问管理授权被需要<br>
-在你部署AWS-Docker之前，你账户需要这些权限用于正确部署软件栈。
+在你部署AWS-Docker之前，你账户需要这些权限用于正确部署软件栈。如果你创建和使用一个身份访问滚利角色用于创建软件栈，云平台使用这个角色权限而不是你自己的，那么请使用AWS云平台服务器角色功能。<br>
+这些特性叫做AWS 云平台服务角色，参考下面查看更多信息：<br>
+`{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "Stmt1481924239005",
+            "Effect": "Allow",
+            "Action": [
+                "cloudformation:CancelUpdateStack",
+                "cloudformation:ContinueUpdateRollback",
+                "cloudformation:CreateChangeSet",
+                "cloudformation:CreateStack",
+                "cloudformation:CreateUploadBucket",
+                "cloudformation:DeleteStack",
+                "cloudformation:DescribeAccountLimits",
+                "cloudformation:DescribeChangeSet",
+                "cloudformation:DescribeStackEvents",
+                "cloudformation:DescribeStackResource",
+                "cloudformation:DescribeStackResources",
+                "cloudformation:DescribeStacks",
+                "cloudformation:EstimateTemplateCost",
+                "cloudformation:ExecuteChangeSet",
+                "cloudformation:GetStackPolicy",
+                "cloudformation:GetTemplate",
+                "cloudformation:GetTemplateSummary",
+                "cloudformation:ListChangeSets",
+                "cloudformation:ListStackResources",
+                "cloudformation:ListStacks",
+                "cloudformation:PreviewStackUpdate",
+                "cloudformation:SetStackPolicy",
+                "cloudformation:SignalResource",
+                "cloudformation:UpdateStack",
+                "cloudformation:ValidateTemplate"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924344000",
+            "Effect": "Allow",
+            "Action": [
+                "ec2:AllocateHosts",
+                "ec2:AssignPrivateIpAddresses",
+                "ec2:AssociateRouteTable",
+                "ec2:AttachInternetGateway",
+                "ec2:AttachNetworkInterface",
+                "ec2:AttachVolume",
+                "ec2:AuthorizeSecurityGroupEgress",
+                "ec2:AuthorizeSecurityGroupIngress",
+                "ec2:CreateInternetGateway",
+                "ec2:CreateNatGateway",
+                "ec2:CreateNetworkAcl",
+                "ec2:CreateNetworkAclEntry",
+                "ec2:CreateNetworkInterface",
+                "ec2:CreateRoute",
+                "ec2:CreateRouteTable",
+                "ec2:CreateSecurityGroup",
+                "ec2:CreateSubnet",
+                "ec2:CreateTags",
+                "ec2:CreateVolume",
+                "ec2:CreateVpc",
+                "ec2:DeleteInternetGateway",
+                "ec2:DeleteNatGateway",
+                "ec2:DeleteNetworkAcl",
+                "ec2:DeleteNetworkAclEntry",
+                "ec2:DeleteNetworkInterface",
+                "ec2:DeleteRoute",
+                "ec2:DeleteRouteTable",
+                "ec2:DeleteSecurityGroup",
+                "ec2:DeleteSubnet",
+                "ec2:DeleteTags",
+                "ec2:DeleteVolume",
+                "ec2:DeleteVpc",
+                "ec2:DescribeAccountAttributes",
+                "ec2:DescribeAvailabilityZones",
+                "ec2:DescribeHosts",
+                "ec2:DescribeImageAttribute",
+                "ec2:DescribeImages",
+                "ec2:DescribeInstanceStatus",
+                "ec2:DescribeInstances",
+                "ec2:DescribeInternetGateways",
+                "ec2:DescribeKeyPairs",
+                "ec2:DescribeNetworkInterfaces",
+                "ec2:DescribeRegions",
+                "ec2:DescribeRouteTables",
+                "ec2:DescribeSecurityGroups",
+                "ec2:DescribeSubnets",
+                "ec2:DescribeTags",
+                "ec2:DescribeVolumeAttribute",
+                "ec2:DescribeVolumeStatus",
+                "ec2:DescribeVolumes",
+                "ec2:DescribeVpcAttribute",
+                "ec2:DescribeVpcs",
+                "ec2:DetachInternetGateway",
+                "ec2:DetachNetworkInterface",
+                "ec2:DetachVolume",
+                "ec2:DisassociateAddress",
+                "ec2:DisassociateRouteTable",
+                "ec2:GetConsoleOutput",
+                "ec2:GetConsoleScreenshot",
+                "ec2:ImportKeyPair",
+                "ec2:ModifyNetworkInterfaceAttribute",
+                "ec2:ModifyVpcAttribute",
+                "ec2:ModifySubnetAttribute",
+                "ec2:RebootInstances",
+                "ec2:ReleaseAddress",
+                "ec2:ReleaseHosts",
+                "ec2:RevokeSecurityGroupEgress",
+                "ec2:RevokeSecurityGroupIngress",
+                "ec2:RunInstances",
+                "ec2:StartInstances",
+                "ec2:StopInstances",
+                "ec2:TerminateInstances"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924651000",
+            "Effect": "Allow",
+            "Action": [
+                "autoscaling:AttachInstances",
+                "autoscaling:AttachLoadBalancers",
+                "autoscaling:CompleteLifecycleAction",
+                "autoscaling:CreateAutoScalingGroup",
+                "autoscaling:CreateLaunchConfiguration",
+                "autoscaling:CreateOrUpdateTags",
+                "autoscaling:DeleteAutoScalingGroup",
+                "autoscaling:DeleteLaunchConfiguration",
+                "autoscaling:DeleteLifecycleHook",
+                "autoscaling:DeleteNotificationConfiguration",
+                "autoscaling:DeletePolicy",
+                "autoscaling:DeleteScheduledAction",
+                "autoscaling:DeleteTags",
+                "autoscaling:DescribeAccountLimits",
+                "autoscaling:DescribeAutoScalingGroups",
+                "autoscaling:DescribeAutoScalingInstances",
+                "autoscaling:DescribeAutoScalingNotificationTypes",
+                "autoscaling:DescribeLaunchConfigurations",
+                "autoscaling:DescribeLifecycleHookTypes",
+                "autoscaling:DescribeLifecycleHooks",
+                "autoscaling:DescribeLoadBalancers",
+                "autoscaling:DescribeScalingActivities",
+                "autoscaling:DescribeScheduledActions",
+                "autoscaling:DescribeTags",
+                "autoscaling:DetachInstances",
+                "autoscaling:DetachLoadBalancers",
+                "autoscaling:DisableMetricsCollection",
+                "autoscaling:EnableMetricsCollection",
+                "autoscaling:EnterStandby",
+                "autoscaling:ExecutePolicy",
+                "autoscaling:ExitStandby",
+                "autoscaling:PutLifecycleHook",
+                "autoscaling:PutNotificationConfiguration",
+                "autoscaling:PutScalingPolicy",
+                "autoscaling:PutScheduledUpdateGroupAction",
+                "autoscaling:RecordLifecycleActionHeartbeat",
+                "autoscaling:ResumeProcesses",
+                "autoscaling:SetDesiredCapacity",
+                "autoscaling:SetInstanceHealth",
+                "autoscaling:SetInstanceProtection",
+                "autoscaling:SuspendProcesses",
+                "autoscaling:TerminateInstanceInAutoScalingGroup",
+                "autoscaling:UpdateAutoScalingGroup"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924759004",
+            "Effect": "Allow",
+            "Action": [
+                "dynamodb:CreateTable",
+                "dynamodb:DeleteItem",
+                "dynamodb:DeleteTable",
+                "dynamodb:DescribeTable",
+                "dynamodb:GetItem",
+                "dynamodb:ListTables",
+                "dynamodb:PutItem",
+                "dynamodb:Query",
+                "dynamodb:UpdateItem",
+                "dynamodb:UpdateTable"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924854000",
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:DeleteLogGroup",
+                "logs:DeleteLogStream",
+                "logs:DescribeLogGroups",
+                "logs:GetLogEvents",
+                "logs:PutLogEvents",
+                "logs:PutRetentionPolicy"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924989003",
+            "Effect": "Allow",
+            "Action": [
+                "sqs:ChangeMessageVisibility",
+                "sqs:CreateQueue",
+                "sqs:DeleteMessage",
+                "sqs:DeleteQueue",
+                "sqs:GetQueueAttributes",
+                "sqs:GetQueueUrl",
+                "sqs:ListQueues",
+                "sqs:ReceiveMessage",
+                "sqs:SendMessage",
+                "sqs:SetQueueAttributes"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924989002",
+            "Effect": "Allow",
+            "Action": [
+                "iam:AddRoleToInstanceProfile",
+                "iam:CreateInstanceProfile",
+                "iam:CreateRole",
+                "iam:DeleteInstanceProfile",
+                "iam:DeleteRole",
+                "iam:DeleteRolePolicy",
+                "iam:GetRole",
+                "iam:PassRole",
+                "iam:PutRolePolicy",
+                "iam:RemoveRoleFromInstanceProfile"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1481924989001",
+            "Effect": "Allow",
+            "Action": [
+                "elasticloadbalancing:AddTags",
+                "elasticloadbalancing:ApplySecurityGroupsToLoadBalancer",
+                "elasticloadbalancing:AttachLoadBalancerToSubnets",
+                "elasticloadbalancing:ConfigureHealthCheck",
+                "elasticloadbalancing:CreateListener",
+                "elasticloadbalancing:CreateLoadBalancer",
+                "elasticloadbalancing:CreateLoadBalancerListeners",
+                "elasticloadbalancing:CreateLoadBalancerPolicy",
+                "elasticloadbalancing:CreateRule",
+                "elasticloadbalancing:CreateTargetGroup",
+                "elasticloadbalancing:DeleteListener",
+                "elasticloadbalancing:DeleteLoadBalancer",
+                "elasticloadbalancing:DeleteLoadBalancerListeners",
+                "elasticloadbalancing:DeleteLoadBalancerPolicy",
+                "elasticloadbalancing:DeleteRule",
+                "elasticloadbalancing:DeleteTargetGroup",
+                "elasticloadbalancing:DeregisterInstancesFromLoadBalancer",
+                "elasticloadbalancing:DeregisterTargets",
+                "elasticloadbalancing:DescribeInstanceHealth",
+                "elasticloadbalancing:DescribeListeners",
+                "elasticloadbalancing:DescribeLoadBalancerAttributes",
+                "elasticloadbalancing:DescribeLoadBalancerPolicyTypes",
+                "elasticloadbalancing:DescribeLoadBalancerPolicies",
+                "elasticloadbalancing:DescribeLoadBalancers",
+                "elasticloadbalancing:DescribeRules",
+                "elasticloadbalancing:DescribeSSLPolicies",
+                "elasticloadbalancing:DescribeTags",
+                "elasticloadbalancing:DescribeTargetGroupAttributes",
+                "elasticloadbalancing:DescribeTargetGroups",
+                "elasticloadbalancing:DescribeTargetHealth",
+                "elasticloadbalancing:DetachLoadBalancerFromSubnets",
+                "elasticloadbalancing:DisableAvailabilityZonesForLoadBalancer",
+                "elasticloadbalancing:EnableAvailabilityZonesForLoadBalancer",
+                "elasticloadbalancing:ModifyListener",
+                "elasticloadbalancing:ModifyLoadBalancerAttributes",
+                "elasticloadbalancing:ModifyRule",
+                "elasticloadbalancing:ModifyTargetGroup",
+                "elasticloadbalancing:ModifyTargetGroupAttributes",
+                "elasticloadbalancing:RegisterTargets",
+                "elasticloadbalancing:RegisterInstancesWithLoadBalancer",
+                "elasticloadbalancing:RemoveTags",
+                "elasticloadbalancing:SetLoadBalancerListenerSSLCertificate",
+                "elasticloadbalancing:SetLoadBalancerPoliciesForBackendServer",
+                "elasticloadbalancing:SetLoadBalancerPoliciesOfListener",
+                "elasticloadbalancing:SetRulePriorities",
+                "elasticloadbalancing:SetSecurityGroups",
+                "elasticloadbalancing:SetSubnets"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1487169681000",
+            "Effect": "Allow",
+            "Action": [
+                "elasticfilesystem:*"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Sid": "Stmt1487169681009",
+            "Effect": "Allow",
+            "Action": [
+                "lambda:CreateFunction",
+                "lambda:DeleteFunction",
+                "lambda:GetFunctionConfiguration",
+                "lambda:InvokeFunction",
+                "lambda:UpdateFunctionCode",
+                "lambda:UpdateFunctionConfiguration"
+            ],
+            "Resource": [
+                "*"
+            ]
+        }
+    ]
+}`
+
+#### 修改安装在aws上的docker<br>
+**缩放工作**<br>
+你可以缩放工作者的数量，使用aws自动缩放组。Docker自动连接和移除新的实例到swarm。<br>
+当前有2种方式去缩放你的工作组。你可以更新你的软件，并且改变工作者的数量通过云平台模版参数，或者你可以手动的更新自动缩放组通过给EC2提供自动缩放组的aws控制台<br>
+变更管理者数量目前不支持。<br>
+**AWS 控制台**
+登陆到AWS控制台，到EC2仪表盘。在较低的左手边选择“自动缩放组”连接。<br>
+寻找自动缩放组，他的名字看起来像$STACK_NAME-NodeASG-* 。$STACK_NAME就是你创建的软件栈--通过填写云平台模版。点击勾选框，接着点击名字。然后点击EDIT按钮在下面的详细窗口。<br>
+https://docs.docker.com/docker-for-aws/img/autoscale_update.png
+**云平台更新**<br>
+到云平台管理页面，点击你想更新的复选框。然后点击上面的action，并且选择“update stack”。<br>
+https://docs.docker.com/docker-for-aws/img/cloudformation_update.png
+选择“使用当前模版”，并且然后选择下一步。填写完整你以前指定的相同参数，但是这次，改变你的工作数量到新的数量，点击下一步。回答剩下的表单问题。云平台展示你变更的预览。回顾变更并且如果他们看起来很好，点击更新。云平台改变worker池子大小到新的值，它会花费几分钟（如果增加或者减少的节点很多，时间更长），但是当完成的时候，swarm会有新的工作池规格。<br>
+**aws docker升级**<br>
+升级，应用新版本的AWS云平台模版。依赖下一个版本的变更，升级包括：<br>
+*变更AMI（亚马逊虚拟机镜像）后台管理和工作节点<br>
+*更新服务容器<br>
+*改变AWS的主机Docker在 VPC的资源设置<br>
+**预备知识**<br>
+*我们推荐至少要有3个管控节点的才可以升级。1个管理节点的swarm不能维护法定人数在升级的过程中。<br>
+*你仅可以一次升级一个版本。跳过版本更新是不允许的。降级也不允许。<br>
+**升级**
+新的发布会在发布公告上展示<br>
+使用AWS控制台或者AWS命令行开始软件栈更新。使用S3（simple storage service）连接用于新的发布并完成更新向导。这会对Docker群组进行滚动升级，并且服务的状态是维护模式在升级期间和升级之后。在升级工作中，恰当的缩放服务不应该宕机。<br>
+单个容积启动使用 docker run -d 在升级过程中不再提供。因为他们不是docker swarm项目，仅仅被认为是独立的docker引擎。<br>
+**改变实例贵和和其他模版参数**<br>
+为了升级Dcoekr-AWS 从一个版本到另一个，你也可以使用AWS升级软件栈功能去改变模版参数，例如工作这数量和实例类型。改变管理者数量不被允许。<br>
+#### 部署你的应用<br>
+**连接到你的管理节点**<br>
+这部分指引你连接到你安装和部署的应用。指令包含AWS和Azure，引起需要确认跟对你选择的平台的相关指令<br>
+首先，你获得管理节点的公网ip地址。任何管理节点可以被用于管理swarm集群。<br>
+**管理AWS上的公网ip**
+一旦你已经部署了docker在aws上，到云平台软件栈的outputs 标签页<br>
+管理者 输出是URL，你可以看到swarm中的可用管理节点。一旦登陆到这个页面，你可以看到每个管理节点的“公网IP”在这个表格或者描述说明标签，如果你选中这个实例。<br>
+https://docs.docker.com/docker-for-aws/img/managers.png
+
+**通过ssh连接**
 
 
-https://docs.docker.com/docker-for-aws/iam-permissions/
+https://docs.docker.com/docker-for-aws/deploy/
 
 ## Docker Azure
 
