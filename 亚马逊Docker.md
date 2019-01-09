@@ -595,7 +595,70 @@ f416c95c0dcc        cloudstor:aws               cloud storage plugin for Docker 
 `
 下面的例子告诉你如何创建需要数据持久化的swarm服务使用--mount 标签，并且指定云存储作为卷组驱动。<br>
 **使用EFS在不同的任务间共享相同的卷组**<br>
+在这些EFS支持和开启的区域部署云平台模版的时候，你可以使用 共享 云存储卷组去分享接入持久化存储横跨所有在多个节点运行的swarm服务的所有任务，如下面的例子：<br>
+`
+$ docker service create \
+  --replicas 5 \
+  --name ping1 \
+  --mount type=volume,volume-driver=cloudstor:aws,source=sharedvol1,destination=/shareddata \
+  alpine ping docker.com
+`<br>
+所有ping1服务的副本或者任务共享相同的持久化卷组 sharedvol1--挂载在容器中的/shareddata  路径上。Docker维护和云存储插件的交互去保证EFS被挂载到所有的服务任务被安排在的swarm节点上。你的应用需要被设计去确保任务不要并发的同时去写相同文件，去确保数据文件不损坏。<br>
+
+你可以验证，相同的卷组被共享到所有任务上---通过登陆其中一个任务容器，写一个文件在/shareddata/，并且登录到另一个任务容器去检查这个文件已经存在。<br>
+EFS唯一的选项是perfmode。你可以设置perfmode为maxio用于高的io吞吐：<br>
+`$ docker service create \
+  --replicas 5 \
+  --name ping3 \
+  --mount type=volume,volume-driver=cloudstor:aws,source={{.Service.Name}}-{{.Task.Slot}}-vol5,destination=/mydata,volume-opt=perfmode=maxio \
+  alpine ping docker.com
+`<br>
+你也可以创建共享的云存储卷组使用 docker volume create 命令行：<br>
+` $ docker volume create -d "cloudstor:aws" --opt backing=shared mysharedvol1`<br>
+**每一个任务一个EBS支持的唯一卷组**<br>
+如果EBS是支持和开启的，你可以使用模版话的符号 docker service create 命令行去创建和挂载唯一的 可插拔的 EBS类型的云存储卷组 给每一个swarm中的任务。新的EBS卷组一般需要几分钟被创建。此外，backing=relocatable，下面的卷组选项是支持的：<br>
+
+|option| Description|
+|:------:|:------:|
+|size|定义EBS卷组创建的大小，单位GB|
+|ebstype|定义EBS卷组创建的可选类型（gp2，io1，st1，sc1），默认 ebstype是标准的/有吸引性的。进一步详情参考EBS卷组类型文档|
+|iops|如果ebstype定义为io1，开启预分配IOPS。需要被设置成恰当的EBS需求的范围。|
+
+例子如下：<br>
+`$ docker service create \
+  --replicas 5 \
+  --name ping3 \
+  --mount type=volume,volume-driver=cloudstor:aws,source={{.Service.Name}}-{{.Task.Slot}}-vol,destination=/mydata,volume-opt=backing=relocatable,volume-opt=size=25,volume-opt=ebstype=gp2 \
+  alpine ping docker.com`<br>
+上面的例子创建并且挂载一个独特的gp2类型的25GB的EBS类型的云存储卷组给每一个ping3 服务的任务。每一个任务挂载他自己的卷组在 /mydata/ 并且所有挂载点下的文件是唯一的对于挂载到这个卷组的任务。<br>
+极力推荐你使用.Task.Slot 模版去保证任务N总是可以访问卷组N，不管它执行在那个节点上。EBS卷组在swarm的总数应该被保持在12*（任何时候期望存在的最小节点数量） 去保证在一个节点失败的时候，EC2可以适当的连接EBS卷组到另一个节点。使用EBS卷组仅仅用于哪些严格要求低延迟和高IOPS的负载。<br>
+你也可以创建EBS支持的卷组使用 docker volume create 命令行：<br>
+`
+$ docker volume create \
+  -d "cloudstor:aws" \
+  --opt ebstype=io1 \
+  --opt size=25 \
+  --opt iops=1000 \
+  --opt backing=relocatable \
+  mylocalvol1`
+<br>
+共享相同的 可插拔 云存储卷组横跨一个服务的多个任务或者横跨多个独立的容器不被支持的当 backing=relocatable指定时。如果尝试这么多，报IOerror。<br>
+**每个任务使用一个EFS支持的卷组**<br>
+如果EFS支持并开启，你可以使用模版化符号去创建和瓜子啊一个唯一的EFS卷组到一个服务的每个任务上。如果你有太多EBS卷组或者想降低来自转发卷组数据在不通可用区的挂载次数，这个是很有用的。<br>
+`
+$ docker service create \
+  --replicas 5 \
+  --name ping2 \
+  --mount type=volume,volume-driver=cloudstor:aws,source={{.Service.Name}}-{{.Task.Slot}}-vol,destination=/mydata \
+  alpine ping docker.com`<br>
+这里，每个任务都挂载了他自己的卷组在/mydata/ 并且挂载点下面的文件对于任务来说是唯一的。<br>
+当一个仅仅挂载了 shared EFS卷组的任务被重新安排到不同的节点，Dcoker和云存储插件交互去创建和挂载相应的卷组给任务被重新安排到的那个节点上的任务上。因此EFS上的数据是可用的对于所有swarm节点并且可以被快速挂载和访问，对于使用EFS支持的卷组的任务被重新安排，一般仅需要几秒，同样的使用EBD需要几分钟。<br>
+**列出或者删除云存储创建的卷组**<br>
+你可以使用docker volume ls 在任何节点去列举所有被云存储跨swarm创建的卷组。<br>
+你可以使用 docker volume rm 【volume name】 去移除存储卷组从任何节点。如果你移除一个卷组从一个节点，确保他没有被另一个活跃的节点使用，否则哪些另一个节点的任务/容器 会丢失他们的数据。<br>
+删除Docker4AWS 软件栈通过云平台之前，你应高移除所有的可插拔 云存储卷组，通过docker volume rm 在软件栈内部。和可插拔卷组相应的EBS卷组不会作为云平台软件栈的一部分被自动的删除。列出任何可插拔 云存储卷组并且在删除卷组创建的dcoker4aws后删除这些卷组，到aws门户或者命令行通过设置stackid标签去过滤，并且标签值为云平台软件栈ID的md5.（一般格式：arn:aws:cloudformation:us-west-2:ID:stack/swarmname/GUID）。<br>
+### 负载均衡<br>
 
 
 
-https://docs.docker.com/docker-for-aws/persistent-data-volumes/
+https://docs.docker.com/docker-for-aws/load-balancer/
