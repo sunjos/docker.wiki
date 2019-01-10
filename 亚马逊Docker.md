@@ -657,8 +657,3 @@ $ docker service create \
 你可以使用docker volume ls 在任何节点去列举所有被云存储跨swarm创建的卷组。<br>
 你可以使用 docker volume rm 【volume name】 去移除存储卷组从任何节点。如果你移除一个卷组从一个节点，确保他没有被另一个活跃的节点使用，否则哪些另一个节点的任务/容器 会丢失他们的数据。<br>
 删除Docker4AWS 软件栈通过云平台之前，你应高移除所有的可插拔 云存储卷组，通过docker volume rm 在软件栈内部。和可插拔卷组相应的EBS卷组不会作为云平台软件栈的一部分被自动的删除。列出任何可插拔 云存储卷组并且在删除卷组创建的dcoker4aws后删除这些卷组，到aws门户或者命令行通过设置stackid标签去过滤，并且标签值为云平台软件栈ID的md5.（一般格式：arn:aws:cloudformation:us-west-2:ID:stack/swarmname/GUID）。<br>
-### 负载均衡<br>
-
-
-
-https://docs.docker.com/docker-for-aws/load-balancer/
