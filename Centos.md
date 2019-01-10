@@ -3,7 +3,7 @@
 #### 要求<br>
 **Dcoker 企业用户**<br>
 为了安装docker企业版，参考[获取Centos支持的Docker企业版](https://docs.docker.com/install/linux/docker-ee/centos/)替代这个主题。<br>
-学习更多关于Docker企业版，参考[docker 企业版]（https://www.docker.com/enterprise-edition/）<br>
+学习更多关于Docker企业版，参考[docker 企业版](https://www.docker.com/enterprise-edition/)<br>
 **操作系统需求**<br>
 为了安装Docker社区版，你需要维持Centos7的版本。归档的版本不支持或者没有测试过的<br>
 centos-extras 仓库需要开启。这个仓库默认开启，但是如果你已经禁止了它。你需要去开启它。<br>
