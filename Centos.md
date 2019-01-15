@@ -85,10 +85,36 @@ Docker 社区版本被安装且运行。你需要使用sudo 去执行Docker命�
 升级docker社区版本，下载最新的包文件并且重复安装步骤，使用yum -y upgrad 代替yum -y install ，并且指向新文件。<br>
 
 #### 使用便利的脚本安装<br>
+Docker 提供便利的安装脚本在[get.docker.com](https://get.docker.com/)和[ test.docker.com ](https://test.docker.com/)用来非交互式的快速的安装Docker社区版的边缘版本和测试版本。脚本的源码在[docker-install](https://github.com/docker/docker-install)仓库。生产环境使用这些脚本是不被推荐的。用他们的时候，你需要了解潜在的风险：<br>
+ * 脚本需要root或者sudo权限运行。因此运行他们之前你需要细心的检查和审计他们。
+ * 脚本试图检查你的linux系统发布版本并且配置你的包管理系统，此外脚本不允许你定义任何安装参数。这可能导致不支持的配置，要么Docker的观点要么你自己组织的标准或者参考。<br>
+ * 脚本安装所有的依赖和推荐的包管理工具不需要获得你的同意。这可能安装大量的包，这依赖当前你机器的配置。<br>
+ * 脚本不提供选项去选择那个docker版本会被安装，并且安装的是边缘渠道的最新版本。<br>
+ * 如够你的机器已经使用了另一种方法安装了docker，那么不要使用脚本安装。<br>
 
-https://docs.docker.com/install/linux/docker-ce/centos/
+这个例子使用了get.docker.com 上的脚本安装最新的Docker社区版本。安装最新的测试版本，使用test.docker.com 上的脚本。在下面的每一个命令，用test替换每一个出现的get。<br>
+ *警告：
+  从公网下载的脚本在运行前务必检查；<br>
+`$ curl -fsSL https://get.docker.com -o get-docker.sh
+$ sudo sh get-docker.sh
+
+<output truncated>`<br>
+如够你想使用非root的用户管理docker，你可以考虑把你的用户添加到Docker 组中，如下：<br>
+` sudo usermod -aG docker your-user`<br>
+注意这个如果想生效，需要登出在登陆；<br>
+ * 警告：把一个用户添加到docker组授权他们运行容器，他们可以在服务器上获取root权限。参考[ Docker Daemon Attack Surface](https://docs.docker.com/engine/security/security/#docker-daemon-attack-surface) 获取更多信息；<br>
+Docker安装后。在DEB分之，他是自动启动的。在rpm分之，你需要手动的启动他使用恰当的systemctl或者service命令。如消息提示，非root用户不能默认不能运行docker命令。<br>
+**使用便利脚本后的升级docker**<br>
+如果你使用便利脚本安装docker，你需要直接使用包管理工具升级。使用重新运行便利的脚本去升级没有好处，并且可能导致问题，如够他重新添加已经在服务器上添加过的仓库；<br>
+### 卸载docker社区版<br>
+ * 1. 卸载Docker安装包<br>
+   `$ sudo yum remove docker-ce`<br>
+ * 2. 镜像、容器、卷组或者你机器上的自定义配置文件是不会自动的移除。删除所有的镜像、容器和卷组：<br>
+   `$ sudo rm -rf /var/lib/docker`<br>
+你必须编辑或者删除配置文件手动的进行。<br>
+### 下一步<br>
+下一步直接跳过其他非常用系统安装介绍，直接介绍MACOS 上的docker安装；
 
 
 
 
-https://docs.docker.com/install/linux/docker-ce/centos/
