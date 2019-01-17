@@ -89,7 +89,41 @@ no_proxy=*.local, 169.254/16`<br>
 你从上面的可以看到HTTP_PROXY，http_proxy和no_proxy环境变量被设置。当你的代理配置改变，Docker自动重启去获取新的设置。如果想你的容器保持运行穿过重启，你应考虑重启策略。<br>
 #### 守护进程<br>
 你可以配置Docker进行选项，决定如何运行你的docker容器。<br>
+选择基础使用交互模式设置，或者选择高级直接编辑json文件。<br>
+![daemon](https://docs.docker.com/docker-for-mac/images/menu/prefs-daemon-basic.png)<br>
+#### 实验特征<br>
+ Mac桌面版本的稳定版或者边缘版都在docker引擎上开启了实验特性，正如[Docker实验特性说明书中描述](https://github.com/docker/docker-ce/blob/master/components/cli/experimental/README.md).如果你不选择实验模式，Mac桌面版本使用当前一般可用的Docker引擎。<br>
+  * 在生产环境不要开启实验特性<br>
+  实验室特性不适合生产环境或者负载。这意味着新特性的沙箱测试。一些实验特性可能合并到即将到来的稳定版本，但是其他的可能被修改或者去掉从接下来的边缘版本，并且永远不会用于稳定版本。<br>
+你可以查看你是用运行了实验版本通过命令行。如果Experimental 是 真，那么Docker运行在实验室模式，如这里展示。（如果 假，实验室模式是关闭的）<br>
+`$ docker version -f {{.Server.Experimental}}
+true`<br>
+#### 不安全的注册<br>
+你可以设置一个自定义的不安全的注册去存储你公共的或者私有的镜像（代替使用Docker中心或者Docker信任的机构）。为你的不安全注册添加url并且注册镜像到这里去管理你的镜像。<br>
+也可以参考:<br>
+ * [如何添加自定义的CA证书？](How do I add custom CA certificates?)<br>
+ * [如何添加客户端证书](https://docs.docker.com/docker-for-mac/faqs/#how-do-i-client-certificates)<br>
+#### 守护进程配置文件<br>
+点击高级去配置守护进程从json文件。关于选项的全部列表，参考Docker引擎[Docker命令参考](https://docs.docker.com/engine/reference/commandline/dockerd/)<br>
+点击 应用&重启 去保存你的设置并且重启Docker。或者，取消变更，当请求确认的时候，点击另一个设置表单，然后选择放弃或者不应用变更。<br>
+[高级设置](https://docs.docker.com/docker-for-mac/images/menu/prefs-daemon-adv.png)<br>
+#### kubernetes <br>
+在mac桌面版17.12边缘版本或者以后，或者18.06稳定版本或者以后，在你的mac上独立运行一个kubernets服务，因此你可以测试部署你的Docker负载在Kubernetes。<br>
+Kubernetes命令行，kubectl，被包含并且配置去连接到本地的kubernetes服务。如果kubectl已经安装并且指向一些其他环境，例如nimikube或者GKE集群，确保更改内容确保kubectl 指向docker-for-desktop。<br>
+ `$ kubectl config get-contexts
+$ kubectl config use-context docker-for-desktop`<br>
 
+如够你使用homebrew安装kubectl。或者通过一些其他方法，并且经历冲突，移除/usr/local/bin/kubectl.<br>
+ * 开启kubernetes支持并且安装独立的kubernetes实例像docker容器一样运行，选择开启kubernetes，选择默认编排并且点击应用按钮。<br>
+![kubernetes](https://docs.docker.com/docker-for-mac/images/menu/prefs-kubernetes.png)<br>
+ 公网连接是需要的。kubernetes服务运行需要的镜像下载并且实例化为容器，并且/usr/local/bin/kubectl命令被安装到你的Mac上。<br>
+当kubernetes开启并且运行，附加的状态按钮显示在Docker桌面底层有面的部分--在mac属性配置对话中。<br>
+[kubernetes](https://docs.docker.com/docker-for-mac/images/kubernetes/kubernetes-install-complete.png)<br>
+kubernetes状态按钮展示在Docker菜单并且内容指向docker-for-desktop。<br>
+![kerbernetes-status](https://docs.docker.com/docker-for-mac/images/menu/kube-context.png)<br>
+ * 默认的，kubernetes容器是隐藏的。在执行类似docker service ls 命令时候，因为手动的管理他们是不支持的。像看到他们，show system containers（高级）并且点击应用和重启。大多数用户不需要这个选项。<br>
+ * 随时可以关闭kubernetes，取消选择enable kubernetes。kubernetes容器被停止并且删除，并且/usr/local/bin/kubectl命令也移除掉了。<br>
+ 更多使用kubernetes和macdocker桌面版集成。参考
 
 
 
