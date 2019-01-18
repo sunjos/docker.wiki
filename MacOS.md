@@ -123,7 +123,96 @@ kubernetes状态按钮展示在Docker菜单并且内容指向docker-for-desktop�
 ![kerbernetes-status](https://docs.docker.com/docker-for-mac/images/menu/kube-context.png)<br>
  * 默认的，kubernetes容器是隐藏的。在执行类似docker service ls 命令时候，因为手动的管理他们是不支持的。像看到他们，show system containers（高级）并且点击应用和重启。大多数用户不需要这个选项。<br>
  * 随时可以关闭kubernetes，取消选择enable kubernetes。kubernetes容器被停止并且删除，并且/usr/local/bin/kubectl命令也移除掉了。<br>
- 更多使用kubernetes和macdocker桌面版集成。参考
+ 更多使用kubernetes和macdocker桌面版集成。参考[ Deploy on Kubernetes](https://docs.docker.com/docker-for-mac/kubernetes/)<br>
+#### 重置<br>
+从菜篮栏，选择 docker--属性，然后点击重置去重置到默认工厂模式，重启Docker守护进程或者卸载。<br>
+![reset](https://docs.docker.com/docker-for-mac/images/menu/prefs-reset.png)<br>
+重置设置：<br>
+ * 重启 -- 选择重启到Docker守护进程。<br>
+ * 移除所有数据 - 这个选项移除重置所有的Docker数据，并没有重置为工厂模式（将导致你丢失设置）<br>
+ * 重置到默认工厂模式 - 选择这个选项去重置所有到Mac-docker桌面到它的初始状态，就和第一次安装一样。<br>
+   * 卸载 -- 选择这个选项从你的系统移除Mac-docker桌面版。<br>
+ * 卸载Mac 桌面版通过命令行<br>
+ 卸载Mac-docker通过终端，运行：<dockerformacpath> --uninstall.如果你的实例安装在默认的位置，这个命令提供卸载清除。<br>
+  `$ /Applications/Docker.app/Contents/MacOS/Docker --uninstall
+Docker is running, exiting...
+Docker uninstalled successfully. You can move the Docker application to the trash.`<br>
+ 如果你想使用命令行卸载，例如，你发现app是没有用的，并且你不能把它从菜单栏卸载掉。<br>
+#### 添加TLS证书<br>
+你可以增加信任证书认证（Cas）（用来验证注册服务证书）和客户端证书到你到docker守护进程。<br>
+**添加自定义证书认证【服务器一侧】**<br>
+所有信任到证书（根或者中间的）是被支持的。mac-docker桌面版创建一个绑定所有用户信任的证书基于Mac密钥链，并且增加他到Moby信任到证书。因此如果一个企业ssl证书被这个机器上的用户信任，他也被mac-docker桌面版信任。<br>
+手动的添加一个自定义的，自签约的证书，从他被添加到macos证书链开始，就被mac-docker桌面版收录了。这里是例子：<br>
+`$ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ca.crt`<br>
+或者，如果你更喜欢添加证书到你最到本地密钥链（而不是所有的用户），运行下面的命令：<br>
+`$ security add-trusted-cert -d -r trustRoot -k ~/Library/Keychains/login.keychain ca.crt`<br>
+ 也可以参考，[证书的目录结构](https://docs.docker.com/docker-for-mac/#directory-structures-for-certificates)<br>
+  * 注意：你需要重启Docker桌面版，在对钥匙链做了任何变更后，或者对～/.docker/certs.d文件夹 以便使你的变更生效。<br>
+完整说明这个如何工作，可以参考博客[为docker或者docker-mac版添加自签名证书](http://container-solutions.com/adding-self-signed-registry-certs-docker-mac/)<br>
+**添加客户端认证**<br>
+你可以把你的客户端证书放在`~/.docker/certs.d/<MyRegistry>:<Port>/client.cert`和`~/.docker/certs.d/<MyRegistry>:<Port>/client.key`<br>
+当mac-docker桌面版启动时候，它拷贝你Mac上的～/.docker/certs.d文件夹到/etc/docker/certs.d文件夹在moby（mac xhyve虚拟机的docker）<br>
+ * 你需要重启你的Mac-docker桌面版 在对密钥链或者～/.docker/certs.d文件夹做了任何变更切需要他们生效的时候。
+ * 注册表不能作为不安全的注册被列出来。Mac-docker桌面版忽略不安全认证的证书列表，并且不发送客户端证书。docker run一样的尝试去从注册拉取会产生错误信息在命令行，同样也会在注册表上产生。<br>
+**证书的目录结果**<br>
+如果你有这个目录结构，你不需要手动添加ca证书到你的Mac操作系统：<br>
+`/Users/<user>/.docker/certs.d/
+└── <MyRegistry>:<Port>
+   ├── ca.crt
+   ├── client.cert
+   └── client.key`<br>
+下面进一步介绍和解释自定义证书的配置：<br>
+`/etc/docker/certs.d/        <-- Certificate directory
+└── localhost:5000          <-- Hostname:port
+   ├── client.cert          <-- Client certificate
+   ├── client.key           <-- Client key
+   └── ca.crt               <-- Certificate authority that signed
+                                the registry certificate`<br>
+
+只要ca证书在你的密钥链上，你也有这个目录结构<br>
+`/Users/<user>/.docker/certs.d/
+└── <MyRegistry>:<Port>
+    ├── client.cert
+    └── client.key`<br>
+学些更多关于如何安装CA证书给注册表和如何设置客户端TLS证书验证，参考[通过证书验证仓库客户端](https://docs.docker.com/engine/security/certificates/)在Docker引擎章节<br>
+#### 安装Shell完成<br>
+Mac Docker桌面版发布脚本去开启实现docker docker-machine和docker-compose命令。这个实现脚本可能在docker.app里面被发现，在contents/resources/etc目录并且可以在bash或者zsh下安装。<br>
+**Bash**<br>
+Bash 有内置支持激活完备的Docker命令。这些文件需要被复制或者软连到你的bash_completion.d目录下。例如，如果你安装bash通过homebrew：<br>
+`etc=/Applications/Docker.app/Contents/Resources/etc
+ln -s $etc/docker.bash-completion $(brew --prefix)/etc/bash_completion.d/docker
+ln -s $etc/docker-machine.bash-completion $(brew --prefix)/etc/bash_completion.d/docker-machine
+ln -s $etc/docker-compose.bash-completion $(brew --prefix)/etc/bash_completion.d/docker-compose`<br>
+增加下面到你的～/.bash_profile:<br>
+`[ -f /usr/local/etc/bash_completion ] && . /usr/local/etc/bash_completion`<br>
+或者<br>
+`if [ -f $(brew --prefix)/etc/bash_completion ]; then
+. $(brew --prefix)/etc/bash_completion
+fi`<br>
+**Zsh**<br>
+在Zsh,补全系统负责的事情。激活docker命令行的补全，这些文件需要拷贝或者连接到你的zsh site-functions/目录。例如，如果你安装zsh通过homebrew：<br>
+`etc=/Applications/Docker.app/Contents/Resources/etc
+ln -s $etc/docker.zsh-completion /usr/local/share/zsh/site-functions/_docker
+ln -s $etc/docker-machine.zsh-completion /usr/local/share/zsh/site-functions/_docker-machine
+ln -s $etc/docker-compose.zsh-completion /usr/local/share/zsh/site-functions/_docker-compose`<br>
+#### 回馈和获取帮助<br>
+为了从社区获取帮忙，回顾当前用户主题，加入或者开始一个论坛，登陆到我们的[MAC-docker桌面版论坛](https://forums.docker.com/c/docker-for-mac)<br>
+报告bug或者问题，登录到[github上的Mac-docker桌面版问题部分](https://github.com/docker/for-mac/issues)哪里你可以恢复论坛报告的问题，并且添加新的问题。参考[日志和问题跟踪](https://docs.docker.com/docker-for-mac/troubleshoot/)获取更多信息<br>
+给我们反馈在文档中或者你自己更新它，使用在每个文档页面地步的反馈选项。<br>
+#### Dcoker中心<br>
+你可以访问你的Docker-id账户在你的mac-docker桌面版内部<br>
+![docker-inside](https://docs.docker.com/docker-for-mac/images/docker-cloud.png)<br>
+从Mac-docker桌面版菜单，登陆到docker中心使用你的docker-id或者创建一个。<br>
+![docker-login](https://docs.docker.com/docker-for-mac/images/menu/sign-in.png)
+然后使用Mac-docker桌面版创建，查看或者直接导航到你到云资源，包括组织，仓库和swarms。<br>
+检查这些[Docker中心主题](https://docs.docker.com/docker-hub/)获取更多信息：<br>
+ * 组织和团队在Docker中心的<br>
+ * 构建<br>
+#### 接下来去哪里？<br>
+ * 尝试直接到[开始](https://docs.docker.com/get-started/)<br>
+ * 深入理解[docker实验班](https://github.com/docker/labs/)通过源码<br>
+ * 对于Docker命令行接口命令集合，参考[Docker 命令行参考](https://docs.docker.com/engine/api/)<br>
+ * 检查博客帖子[Docker17.06社区版本到洗特性](https://blog.docker.com/2017/07/whats-new-docker-17-06-community-edition-ce/)<br>
 
 
 
