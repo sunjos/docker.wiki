@@ -30,7 +30,72 @@ Docker是一个给开发者和系统管理员使用的开发、部署和在容�
    * kubernetes基于windows-docker版本从18.02或者更高的边缘版本支持。<br>
 #### 安装Docker<br>
 **检查docker版本**<br>
-1、
+ 1. 运行 docker --version 确保你用的是被支持的docker版本<br>
+  `docker --version
+
+Docker version 17.12.0-ce, build c97c6d6`<br>
+ 2. 运行Docker info 或者docker version 没有-- 去查看更多关于你docker安装的信息<br>
+  `docker info
+
+Containers: 0
+ Running: 0
+ Paused: 0
+ Stopped: 0
+Images: 0
+Server Version: 17.12.0-ce
+Storage Driver: overlay2
+...`<br>
+ 避免权限错误，把你的用户加到docker组<br>
+**测试Docker安装**<br>
+ 1. 通过运行简单的docker镜像检查你的安装工作，[hello_world](https://hub.docker.com/_/hello-world/)<br>
+ `docker run hello-world
+
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+ca4f61b1923c: Pull complete
+Digest: sha256:ca0eeb6fb05351dfc8759c20733c91def84cb8007aa89a5bf606bc8b315b9fc7
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+...`<br>
+ 2. 列出被下载到你机器上的hello-world镜像<br>
+ `docker image ls`<br>
+ 3. 列出已经存在的hello-world容器通过显示他们的信息。如果它仍然运行中。可以不需要使用--all 选项<br>
+ `docker container ls --all
+
+CONTAINER ID     IMAGE           COMMAND      CREATED            STATUS
+54f4984ed6a8     hello-world     "/hello"     20 seconds ago     Exited (0) 19 seconds ago`<br>
+
+**概要和备忘单**<br>
+`## List Docker CLI commands
+docker
+docker container --help
+
+## Display Docker version and info
+docker --version
+docker version
+docker info
+
+## Execute Docker image
+docker run hello-world
+
+## List Docker images
+docker image ls
+
+## List Docker containers (running, all, all in quiet mode)
+docker container ls
+docker container ls --all
+docker container ls -aq`<br>
+
+**第一部分结论**<br>
+docker化使得集成/发布 无缝化。例如：<br>
+ * 应用不依赖系统<br>
+ * 更新可以被推送到分布应用的任何部分<br>
+ * 资源密度可以被优化<br>
+通过docker，扩展应用就是扩展新可执行文件的问题，不用运行很重的虚拟机器。<br>
+
+
 
 
 https://docs.docker.com/get-started/
