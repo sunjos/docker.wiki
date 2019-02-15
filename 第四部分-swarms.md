@@ -19,6 +19,29 @@ swarm管理起可以使用多种策略去运行容器，例如“空节点”--�
 swarm管理器是swarm中唯一可以执行你命令的机器，或者授权其他机器加入swarm作为工作者。工作者就是提供能力并且没有权限告诉任何其他机器什么可以做什么不可以做。<br>
 直到现在，你已经在你本地机器使用过单机模式的docker。但是docker也可以被切换到swarm模式，并且允许使用swarm。开启swarm模式立即创建当前机器所谓swarm管理者。然后，docker在你管理的swarm上运行命令，就相当于在当前的机器上。<br>
 #### 设置你的swarm<br>
+swarm 由多个节点组成，既可以是物理机也可以是虚拟机。基本概念足够简单：运行 docker swarm init 开启swarm模式并且创建你当前的机器作为swarm管理者，然后运行 docker swarm join 在其他机器以便他们加入swarm作为工作者。选择下面的选项查看在不同环境如何运行。我们使用虚拟机快速创建一个2个机器的集群并且转化为swarm。<br>
+##### 创建一个集群<br>
+**本地虚拟机（mac、linux、window7/8）**<br>
+虚拟机在你本地机器（mac、linux、window7/8）<br>
+你需要一个超级管理程序，创建虚拟机。因此安装oracle 虚拟盒子给你的服务器系统；<br>
+> note: 如果你在window系统--已经安装了hyper-v，例如window10，不需要安装虚拟盒子，你可以使用hyper-v代替。查看hyper-v系统的指令请点击上面hpyer-v标签。如果你正使用 docker toolbox，你应该已经安装了虚拟盒子作为他的一部分，因此你已经准备好了开始。<br>
+现在，创建一对虚拟机使用docker-machine，使用虚拟盒子驱动：<br>
+```
+docker-machine create --driver virtualbox myvm1
+docker-machine create --driver virtualbox myvm2
+```<br>
+**列出虚拟机并且获取他们的ip地址**<br>
+你现在由2个虚拟机被创建，名字是 myvm1和myvm2.<br>
+使用这个命令列出机器并且获取他们的ip地址<br>
+`docker-machine ls`<br>
+下面是这个命令输出的例子<br>
+```
+$ docker-machine ls
+NAME    ACTIVE   DRIVER       STATE     URL                         SWARM   DOCKER        ERRORS
+myvm1   -        virtualbox   Running   tcp://192.168.99.100:2376           v17.06.2-ce
+myvm2   -        virtualbox   Running   tcp://192.168.99.101:2376           v17.06.2-ce
+```<br>
+#### 初始化swarm并且增加节点<br>
 
 
 
