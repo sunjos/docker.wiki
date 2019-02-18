@@ -29,7 +29,8 @@ swarm 由多个节点组成，既可以是物理机也可以是虚拟机。基�
 ```
 docker-machine create --driver virtualbox myvm1
 docker-machine create --driver virtualbox myvm2
-```<br>
+```
+
 **列出虚拟机并且获取他们的ip地址**<br>
 你现在由2个虚拟机被创建，名字是 myvm1和myvm2.<br>
 使用这个命令列出机器并且获取他们的ip地址<br>
@@ -40,8 +41,60 @@ $ docker-machine ls
 NAME    ACTIVE   DRIVER       STATE     URL                         SWARM   DOCKER        ERRORS
 myvm1   -        virtualbox   Running   tcp://192.168.99.100:2376           v17.06.2-ce
 myvm2   -        virtualbox   Running   tcp://192.168.99.101:2376           v17.06.2-ce
-```<br>
+```
 #### 初始化swarm并且增加节点<br>
+第一个机器扮演管理者，执行管理命令和授权工作者加入swarm，第二个是工作者；<br>
+你可以发送命令给你的虚拟机使用docker-machine ssh 。命令myvm1 变成swarm管理者通过docker swarm init并且寻超类似这样的输出：<br>
+```
+$ docker-machine ssh myvm1 "docker swarm init --advertise-addr <myvm1 ip>"
+Swarm initialized: current node <node ID> is now a manager.
+
+To add a worker to this swarm, run the following command:
+
+  docker swarm join \
+  --token <token> \
+  <myvm ip>:<port>
+
+To add a manager to this swarm, run 'docker swarm join-token manager' and follow the instructions.
+```
+> 端口2377和2376
+> 常常运行docker swarm init和docker swarm join 带上2377端口（swarm管理端口），或者根本没有端口让他取默认端口<br>
+> 服务器IP地址返回通过docker-machine ls 包含2376端口，这是docker程序端口。不使用这个端口你可能遇到错误。<br>
+
+> 使用ssh遇到麻烦？ 试着用--本地ssh标记<br>
+> Docker机器提供选项让你使用你系统的ssh，如果因为一些原因你不能发送命令给你的swarm管理者。只需要添加 --native-ssh 标记 唤起ssh命令：<br>
+`docker-machine --native-ssh ssh myvm1 ...`<br>
+
+正如你看到的，docker swarm init的返回包含一个预先配置的docker swarm join 命令当你运行在你想添加的节点上。复制这个命令，并且发送他给myvm2通过docker-machine ssh 让myvm2加入你新的swarm作为工作者：<br>
+```
+$ docker-machine ssh myvm2 "docker swarm join \
+--token <token> \
+<ip>:2377"
+
+This node joined a swarm as a worker.
+```
+恭喜你，你已经创建了你第一个swarm；<br>
+运行docker node ls 在管理者取查看swarm包含的节点：<br>
+```
+$ docker-machine ssh myvm1 "docker node ls"
+ID                            HOSTNAME            STATUS              AVAILABILITY        MANAGER STATUS
+brtu9urxwfd5j0zrmkubhpkbd     myvm2               Ready               Active
+rihwohkh3ph38fhillhhb84sk *   myvm1               Ready               Active              Leader
+```
+
+> 离开swarm
+> 如果你想从新开始，你可以运行docker swarm leave 从每个节点 <br>
+
+#### 部署你的应用在swarm 集群上<br>
+困难的部分已经结束。现在你只需要重复你在第三部分用到的步骤取部署在你新的swarm。仅仅记住的是swarm管理者例如myvm1 执行docker命令；工作者仅仅为了性能。<br>
+##### 配置docker-machine的shell 给swarm管理者<br>
+目前位置，你已经被包含在docker-machine ssh中的docker命令去和虚拟机通信。另一个选项是运行docker-machine env <machine> 去获取并且运行配置你当前shell的命令去和虚拟机中的docker进程交流。这个方法有利于下一步因为他允许你使用你本地的docker-compose.yml文件去远程的部署应用而不用到处拷贝它。<br>
+打印 docker-machine env myvm1，然后复制粘贴并且运行命令作为输出的最后一行去配置你的shell和myvm1交流，即swarm管理者；<br>
+配置你shell的命令各不相同，是依赖于你是mac、linux或者windows，每一个在下面的标签展示<br>
+**mac/linux**<br>
+**Docker服务器shell环境在mac或者linux**
+
+**windows**<br>
 
 
 
