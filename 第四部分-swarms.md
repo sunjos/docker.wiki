@@ -93,16 +93,87 @@ rihwohkh3ph38fhillhhb84sk *   myvm1               Ready               Active    
 配置你shell的命令各不相同，是依赖于你是mac、linux或者windows，每一个在下面的标签展示<br>
 **mac/linux**<br>
 **Docker服务器shell环境在mac或者linux**
-
-**windows**<br>
-
-
-
-
-
-
-
+运行 docker-machine env myvm1 获取命令去配置你的shell 和myvm1沟通<br>
+```
+$ docker-machine env myvm1
+export DOCKER_TLS_VERIFY="1"
+export DOCKER_HOST="tcp://192.168.99.100:2376"
+export DOCKER_CERT_PATH="/Users/sam/.docker/machine/machines/myvm1"
+export DOCKER_MACHINE_NAME="myvm1"
+# Run this command to configure your shell:
+# eval $(docker-machine env myvm1)
+```
+运行提供的命令去配置你的shell和myvm1 交流<br>
+```
+eval $(docker-machine env myvm1)
+```
+运行docker-machine ls 去验证myvm1现在是活跃的机器，旁边型号指示的那个<br>
+```
+$ docker-machine ls
+NAME    ACTIVE   DRIVER       STATE     URL                         SWARM   DOCKER        ERRORS
+myvm1   *        virtualbox   Running   tcp://192.168.99.100:2376           v17.06.2-ce
+myvm2   -        virtualbox   Running   tcp://192.168.99.101:2376           v17.06.2-ce
+```
+#### 部署应用在swarm 管理机<br>
+现在你已经有了myvm1，你可以使用它的能力作为一个swarm管理机去部署你的应用通过使用相同 docker stack deploy 命令--你在第三部分对myvm1用到的，和你本立的docker-compost.yml副本。这个命令会话费几秒完成并且部署花费一些时间才会可用。使用docker service ps <service_name> 命令在swarm管理机去验证所有的服务已经重新部署。<br>
+你通过docker-machine shell配置被连接到myvm1，并且你仍然可以访问你本机的文件。确保你在和之前相同的目录，这个目录包含docker-compose.yml文件---你在第三部分创建的<br>.
+同之前以信仰，运行下面的命令去部署应用在myvm1上<br>
+```
+docker stack deploy -c docker-compose.yml getstartedab
+```
+就这些，应用被部署在swarm集群了。<br>
+> 注意： 如果你的镜像被存储在私有的注册中心而不是docker hub，你需要使用docker login <your-registry> 登录，并且然后你需要去增加--with-registry-auth 在上面的命令后面。例如：<br>
+```
+docker login registry.example.com
+docker stack deploy --with-registry-auth -c docker-compost.yml getstartedlab
+```
+> 这会传递你的登录认证从你本地客户端到swarm节点（服务被部署的那个节点），使用加密啊的WAL（write-ahead logging日志。有了这些信息，节点才能登录到注册中心并且获取镜像。<br>
+现在你可以使用和你在第三部分相同的命令。只是这次通知服务（和相关的容器）已经被分发到myvm1和myvm2的。<br>
+```
+$ docker stack ps getstartedlab
+ID            NAME                  IMAGE                   NODE   DESIRED STATE
+jq2g3qp8nzwx  getstartedlab_web.1   gordon/get-started:part2  myvm1  Running
+88wgshobzoxl  getstartedlab_web.2   gordon/get-started:part2  myvm2  Running
+vbb1qbkb0o2z  getstartedlab_web.3   gordon/get-started:part2  myvm2  Running
+ghii74p9budx  getstartedlab_web.4   gordon/get-started:part2  myvm1  Running
+0prmarhavs87  getstartedlab_web.5   gordon/get-started:part2  myvm2  Running
+```
+> 连接到虚拟机使用docker-machine env和docker-machine ssh
+    * 设置你的shell 和不通的服务器如myvm2通信，简单的重新运行 docker-machine env 在相同或者不通的shell， 然后运行提供的命令去指向myvm2.这些都是针对当前的这个特定的shell。如果你改变到一个没有配置的shell或者开启一个新的，你需要去重新运行命令。使用docker-machine ls 去列出服务器，查看他们在什么状态，获取ip地址，如果有的话，并且找出哪一个，你正连接到的。学习更多，参考到[Docker Machine getting started topics.](https://docs.docker.com/machine/get-started/#create-a-machine)<br>
+    * 备选的，你可以包装docker命令用这种形式 docker-machine ssh <machine> "<command>"，这样直接记录日志到虚拟机，但是在你本地机器上，不会立刻让你访问这些文件。<br>
+    * 在mac和linux，你可以使用docker-machine scp <file> <machine>:~ 去复制文件在不同的虚拟机，但是window用户需要linux终端仿真器例如git bash 来处理这些工作。<br>
+> 这些指导演示了 docker-machine ssh 和docker-machine env，因为他们在所有平台通过docker-machine cli都是可用的。<br>
+#### 访问你的集群<br>
+你可以访问你的应用通过myvm1或者myvm2的ip地址<br>
+你创建的网络被分享在他们之间并且负载均衡。运行docker-machine ls 去获取你的虚拟机IP地址并且通过浏览器访问他们，点击刷新（或者curl他们）<br>
+![hello world](https://docs.docker.com/get-started/images/app-in-browser-swarm.png)<br>
+ 
+这里有5个可用的容器IDs 随机轮询，演示负载均衡。<br>
+所有IP地址工作的原因是swarm的节点参与了路由网的入口。这确保一个在你的swarm中服务部署在一个确定的端口总是把那个端口留给自己，无论那个节点是激活运行状态。这里有个图解关于路由网如何服务一个叫做my-web的发布在8080端口的3节点应用：<br>
+![ingress network](https://docs.docker.com/engine/swarm/images/ingress-routing-mesh.png)<br>
+> 存在连通性方面的问题？
+> 记住在swarm中使用入口网络，你需要有下面的端口开启在swarm节点之间--在你开启swarm模式之前：<br>
+    * 端口 7946 TCP/UDP 用于容器网络发现
+    * 端口 4789 TCP/UDP 用于容器入口网络
+#### 重复和扩展你的应用<br>
+从这里开始，你可以做任何你在第二部分和第三部分学到东西<br>
+扩展应用通过改变docker-compose.yml文件。<br>
+改变应用行为通过编辑代码，然后重新编译，并且推送新的镜像。（做这些，跟随你之前的相同步骤，并且发布镜像）<br>
+不论何种情况，简单的运行 docker stack deploy 部署这些改变<br>
+你可以加入任何集群，物理机或者虚拟机到swarm，使用 docker swarm join 命令你在myvm2上用的，并且能力被增加到你的集群。然后仅仅运行docker stack deploy，并且你的应用可以获取新资源的优势<br>
+#### 清理和重启<br>
 
 
 
 https://docs.docker.com/get-started/part4/
+
+
+
+
+
+
+
+
+
+
+
