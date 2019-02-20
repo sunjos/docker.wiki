@@ -162,8 +162,80 @@ ghii74p9budx  getstartedlab_web.4   gordon/get-started:part2  myvm1  Running
 不论何种情况，简单的运行 docker stack deploy 部署这些改变<br>
 你可以加入任何集群，物理机或者虚拟机到swarm，使用 docker swarm join 命令你在myvm2上用的，并且能力被增加到你的集群。然后仅仅运行docker stack deploy，并且你的应用可以获取新资源的优势<br>
 #### 清理和重启<br>
+##### 软件栈和swarms<br>
+你可以拆卸软件栈使用 docker stack rm命令，例如：
+`docker stack rm getstartedlab`<br>
+> 保留swarm或者移除它？
+> 日后某些时候，你可以移除swarm使用docker-machine ssh myvm2 "docker swarm leave" 在工作节点上，或者docker-machine ssh myvm1 "docker swarm leave --force" 在管理节点上，但是你在第五部分需要swarm，因此现在先保留。<br>
 
+##### 取消docker-machine shell的变量设置<br>
+你可以取消docker-machine环境变量的设置在你当前的shell中通过以下提供的命令<br>
+在Mac 或者LInux系统，命令是：<br>
+```
+  eval $(docker-machine env -u)
+```
+在window系统，命令是：<br>
+```
+  & "C:\Program Files\Docker\Docker\Resources\bin\docker-machine.exe" env -u | Invoke-Expression
+```
+这会从docker-mahine创建的虚拟机上断开shell连接，并且允许你汲取工作在相同的shell，现在使用本地的docker 命令（例如，在docker的mac桌面版本或者windows版本）。学习更多，参考[machine topic on unsetting environment variables](https://docs.docker.com/machine/get-started/#unset-environment-variables-in-the-current-shell)
+##### 重启docker机器<br>
+如果你关闭你本机，Docker服务器停止运行。你可以检查服务器的状态通过运行 docker-machine ls命令<br>
+```
+$ docker-machine ls
+NAME    ACTIVE   DRIVER       STATE     URL   SWARM   DOCKER    ERRORS
+myvm1   -        virtualbox   Stopped                 Unknown
+myvm2   -        virtualbox   Stopped                 Unknown
+```
+重启停止的机器，运行：<br>
+```
+docker-machine start <machine-name>
+```
+例如：<br>
+```
+$ docker-machine start myvm1
+Starting "myvm1"...
+(myvm1) Check network to re-create if needed...
+(myvm1) Waiting for an IP...
+Machine "myvm1" was started.
+Waiting for SSH to be available...
+Detecting the provisioner...
+Started machines may have new IP addresses. You may need to re-run the `docker-machine env` command.
 
+$ docker-machine start myvm2
+Starting "myvm2"...
+(myvm2) Check network to re-create if needed...
+(myvm2) Waiting for an IP...
+Machine "myvm2" was started.
+Waiting for SSH to be available...
+Detecting the provisioner...
+Started machines may have new IP addresses. You may need to re-run the `docker-machine env` command.
+```
+在第四部分，你学习了swarm是什么，在swarm中如何称为manager或者worker，创建swarm，并且部署一个应用。你看到了核心docker命令同第三章没有变化，他们仅仅必须被运行在主swarm上。你也看到了docker 网络行为的能力，它保持负载均衡需求在不同的容器件，即使他们运行在不同的机器上。最终，你学习了在集群中如何迭代和扩展你的应用。<br>
+这里有一些命令，你可能会运行来和你的swarm或者虚拟机进行交互：<br>
+```
+docker-machine create --driver virtualbox myvm1 # Create a VM (Mac, Win7, Linux)
+docker-machine create -d hyperv --hyperv-virtual-switch "myswitch" myvm1 # Win10
+docker-machine env myvm1                # View basic information about your node
+docker-machine ssh myvm1 "docker node ls"         # List the nodes in your swarm
+docker-machine ssh myvm1 "docker node inspect <node ID>"        # Inspect a node
+docker-machine ssh myvm1 "docker swarm join-token -q worker"   # View join token
+docker-machine ssh myvm1   # Open an SSH session with the VM; type "exit" to end
+docker node ls                # View nodes in swarm (while logged on to manager)
+docker-machine ssh myvm2 "docker swarm leave"  # Make the worker leave the swarm
+docker-machine ssh myvm1 "docker swarm leave -f" # Make master leave, kill swarm
+docker-machine ls # list VMs, asterisk shows which VM this shell is talking to
+docker-machine start myvm1            # Start a VM that is currently not running
+docker-machine env myvm1      # show environment variables and command for myvm1
+eval $(docker-machine env myvm1)         # Mac command to connect shell to myvm1
+& "C:\Program Files\Docker\Docker\Resources\bin\docker-machine.exe" env myvm1 | Invoke-Expression   # Windows command to connect shell to myvm1
+docker stack deploy -c <file> <app>  # Deploy an app; command shell must be set to talk to manager (myvm1), uses local Compose file
+docker-machine scp docker-compose.yml myvm1:~ # Copy file to node's home dir (only required if you use ssh to connect to manager and deploy the app)
+docker-machine ssh myvm1 "docker stack deploy -c <file> <app>"   # Deploy an app using ssh (you must have first copied the Compose file to myvm1)
+eval $(docker-machine env -u)     # Disconnect shell from VMs, use native docker
+docker-machine stop $(docker-machine ls -q)               # Stop all running VMs
+docker-machine rm $(docker-machine ls -q) # Delete all VMs and their disk images
+```
 
 https://docs.docker.com/get-started/part4/
 
