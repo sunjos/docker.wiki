@@ -60,13 +60,25 @@ docker run命令例子<br>
 #### 服务<br>
 服务允许你弹性扩展容器横跨多个docker守护进程，这些守护进程工作在一起作为swarm有多个管理者和工作这。每个swarm的成员是一个docker守护进程，并且所有的守护进程都是使用dockerapi来通信的。容器允许你定义需要的状态，例如任何时候可用的服务器的副本。默认的，服务是在所有工作节点间负载均衡的。对于客户来说，docker服务表现的想单个应用。docker引擎支持swarm模式在docker1.12或者更高版本。<br>
 ### 底层技术<br>
-
-
-
-
-
-
-
-
-
+Docker 是用GO语言编写的，并且利用了很多linux内核的特性去交付他的功能。<br>
+#### 命名空间<br>
+Docker 使用namespace的技术提供隔离的工作空间被称为容器。当你运行容器，Docker创建一些命名空间给容器。<br>
+这些命名空间提供隔离层。一个容器的每个方面运行在一个独立的命名空间，并且他们对于那个命名空间的访问是受限的。<br>
+Docker 引擎使用命名空间例如下面在linux系统上：<br>
+* pid 命名空间：进程隔离（PID：进程ID）<br>
+* net 命名空间：管理网络接口（NET：网络）<br>
+* ipc 命名空间：管理IPC资源访问（IPC：内部程序通信）<br>
+* mnt 命名空间：管理文件系统挂载点（MNT：挂载）<br>
+* uts 命名空间：隔离内核和版本标示。（UTS：unix时间分享系统）<br>
+#### 控制集群<br>
+Docker 在linux系统的引擎也依赖另一个被称为控制组的技术（cgroups）。cgroup 现在应用到一个指定一系列资源。控制组允许Docker引擎分享可用的硬件资源给容器及可选的强制限制和约束。例如，你可以限制内存使用量对一个指定的容器。<br>
+#### 联合文件系统<br>
+联合文件系统，或者unionFS，是一个分层创建、非常轻量和快速的文件系统。Docker引擎使用联合文件系统提供构建块设备给容器。Docker可以使用多个联合文件系统类型，包括AUFS、btrfs、vfs和设备映射devicemapper。<br>
+#### 容器格式<br>
+Docker 引擎联合命名空间、控制组、和联合文件系统到一个叫做容器格式的包。默认的容器格式是libcontainer。未来，可能支持其他的容器格式通过集成例如BDSjails的技术或者solars的zones。<br>
+### 下一步<br>
+* 读取docker安装；<br>
+* 获取操作经验通过docker入门教程<br>
+* 检查学习例子并且深入docker 引擎使用指导部分<br>
+original--from：
 https://docs.docker.com/engine/docker-overview/
