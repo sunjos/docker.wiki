@@ -85,8 +85,80 @@ Step 2/3 : COPY somefile.txt .
 COPY failed: stat /var/lib/docker/tmp/docker-builder249218248/somefile.txt: no such file or directory
 ```
 #### 从本地构建内容构建，使用来自标准输入的dockerfile<br>
+使用这个方法构建一个使用你本地文件i 痛的镜像，但是使用来自标准输入的dockerfile。预发使用-f 或者--file 选项指定使用的dockerfile，使用连接线- 作为文件名去指导docker读取dockerfile从标准输入：
+```
+docker build [OPTIONS] -f- PATH
 
+```
+下面的例子使用当前文件夹 .  作为构建内容，并且构建一个使用dockerfile的镜像通过标准输入---用这里的文档：<br>
+```
+# create a directory to work in
+mkdir example
+cd example
 
+# create an example file
+touch somefile.txt
+
+# build and image using the current directory as context, and a Dockerfile passed through stdin
+docker build -t myimage:latest -f- . <<EOF
+FROM busybox
+COPY somefile.txt .
+RUN cat /somefile.txt
+EOF
+```
+#### 从远程的构建内容构建，使用来自标准输入的dockerfile<br>
+使用这个方法构建一个镜像使用来自远程git仓库的文件，使用来自标准输入的dockerfile。预发使用-f 或者 --file 选项去指定使用的dockerfile，使用连字符- 作为文件名去指导docker读取来自标准输入的dockerfile：
+```
+docker build [OPTIONS] -f- PATH
+```
+这个方法在你想从一个不包含dockerfile的仓库或和你想使用自定义的dockerfile构建镜像时很有帮助，不用维护你自己的分支仓库。<br>
+下面的例子构建一个了镜像使用来自标准输入的dockerfile，来自'hello-world'的github仓库并且增加readme.md文件。<br>
+```
+docker build -t myimage:latest -f- https://github.com/docker-library/hello-world.git <<EOF
+FROM busybox
+COPY README.md .
+EOF
+```
+> under the hood
+  当使用远程git仓库作为构建内容构建镜像时候，docker执行了git clone 在本机上，并且发送这些文件作为构建内容到守护进程。这个特性需要git 被安装在你运行docker build 命令的机器上。<br>
+### 使用 .dockerignore排除<br>
+为了排除不相关的文件构建（无需调整你的源仓库）通过使用.dockerignore文件。这个文件支持的排除模式和.gitignore文件相似。创建一个可以参考 [.dockerignore file](https://docs.docker.com/engine/reference/builder/#dockerignore-file)<br>
+
+### 使用多阶段构建<br>
+多阶段构建允许你彻底降低你最终镜像的大小。而不用斗争去降低中间层的数量和文件。<br>
+因为一个镜像构建在构建程序的最终阶段，你可以最小化镜像层级通过杠杆构建缓存<br>
+例如，如果你构建容器多个层级，你可以排序，从最少频率改变（确保构建缓存可以重复利用）到越来越多的频率改变。<br>
+* 安装你需要构建你应用的工具<br>
+* 安装或者更新依赖的库；<br>
+* 生成你的应用<br>
+Go 应用的Dockerfile可能看起来如下：<br>
+```
+FROM golang:1.11-alpine AS build
+
+# Install tools required for project
+# Run `docker build --no-cache .` to update dependencies
+RUN apk add --no-cache git
+RUN go get github.com/golang/dep/cmd/dep
+
+# List project dependencies with Gopkg.toml and Gopkg.lock
+# These layers are only re-built when Gopkg files are updated
+COPY Gopkg.lock Gopkg.toml /go/src/project/
+WORKDIR /go/src/project/
+# Install library dependencies
+RUN dep ensure -vendor-only
+
+# Copy the entire project and build it
+# This layer is rebuilt when a file changes in the project directory
+COPY . /go/src/project/
+RUN go build -o /bin/project
+
+# This results in a single layer image
+FROM scratch
+COPY --from=build /bin/project /bin/project
+ENTRYPOINT ["/bin/project"]
+CMD ["--help"]
+```
+### 不要安装不需要的包
 
 
 
