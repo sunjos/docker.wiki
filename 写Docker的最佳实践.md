@@ -189,8 +189,50 @@ RUN apt-get update && apt-get install -y \
 * 抛开ADD和COPY命令，缓存检查不会检查容器中的文件去决定缓存匹配。例如，当执行run apt-get -y update 命令。容器中更新的文件不会去检查来决定是否缓存命令。这种情况仅仅命令行本身用来匹配。<br>
 一旦缓存不可用，所有的随后的dockerfile命令生成新的镜像并且缓存不可用。<br>
 ### Dockerfile 指令<br>
-
-
+这些推荐的命令用来帮助你高效创建和维护dockerfile；<br>
+#### From <br>
+Dockerfile FROM指令的参考<br>
+无论什么时候尽可能的，使用当前的官方镜像作为你的基础镜像。我们推荐Alpine 镜像，它被严格控制并且很小（小于5MB），也仍让是一个全量的linux分布。<br>
+#### LABEL<br>
+理解项目标签<br>
+你可以添加标签给你的镜像去帮助根据项目组织镜像，记录许可信息，帮助自动化，或者其他原因。对于每个标签，增加一行LABEL开头的，附带一个或者多个键值对。下面的例子展示不通的可接受的格式。备注解释也包含在一行中。<br>
+> 字符带有空格一定是被引用的，也要用空格结束。内部引用字符（"）,也必须引号结束<br>
+```
+# Set one or more individual labels
+LABEL com.example.version="0.0.1-beta"
+LABEL vendor1="ACME Incorporated"
+LABEL vendor2=ZENITH\ Incorporated
+LABEL com.example.release-date="2015-02-12"
+LABEL com.example.version.is-production=""
+```
+镜像可以有多个标签。docker1.10之前，被推荐去联合所有的标签到单个的标签指令，阻止额外的层级被创建。现在已经不是必须的，但是联合的标签仍然支持。<br>
+```
+# Set multiple labels on one line
+LABEL com.example.version="0.0.1-beta" com.example.release-date="2015-02-12"
+```
+上面的也可以如下编写：<br>
+```
+# Set multiple labels at once, using line-continuation characters to break long lines
+LABEL vendor=ACME\ Incorporated \
+      com.example.is-beta= \
+      com.example.is-production="" \
+      com.example.version="0.0.1-beta" \
+      com.example.release-date="2015-02-12"
+```
+参考理解项目标签来指导接受标签的键和值。更多关于请求的标签，参考和过滤相关的项目[管理标签](https://docs.docker.com/config/labels-custom-metadata/#managing-labels-on-objects)。也可以在docker的引用中打标签。<br>
+#### RUN<br>
+[Dockerfile参考RUN命令](https://docs.docker.com/engine/reference/builder/#run)<br>
+分割唱的复杂的RUN声明在多行使用反斜线分割，以便使你的Dockerfile更易读，理解和维护。<br>
+##### ATP-GET<br>
+可能最通用的RUN使用情况是apt-get应用。因为他安装包，运行apt-get 命令有多个可能性。<br>
+避免 运行apt-get upgrade 和dist-upgrade。很多必要的来自父镜像的包不能在非私有的容器中升级。如果一个包包含在父镜像已经过期，联系他的维护者。如果你指导又一个特定的包，foo，需要被更新，使用apt-get install -y foo 去自动的更新。<br>
+经常的连接RUN apt-get update 带上 apt-get install 在相同的RUN声明。例如<br>
+```
+RUN apt-get update && apt-get install -y \
+    package-bar \
+    package-baz \
+    package-foo
+```
 
 
 
